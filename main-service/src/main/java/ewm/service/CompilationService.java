@@ -10,7 +10,11 @@ import ewm.mapper.CompilationMapper;
 import ewm.model.Compilation;
 import ewm.model.Event;
 import ewm.model.RequestStatus;
-import ewm.repository.*;
+import ewm.repository.CompilationRepository;
+import ewm.repository.EventRepository;
+import ewm.repository.OffsetBasedPageRequest;
+import ewm.repository.ParticipationRequestRepository;
+import ewm.repository.EventConfirmedRequestCount;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -22,7 +26,12 @@ import ru.practicum.stats.dto.ViewStats;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.HashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
