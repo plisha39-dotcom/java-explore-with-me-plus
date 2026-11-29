@@ -3,7 +3,6 @@ package ewm.service;
 import ewm.dto.EventRequestStatusUpdateRequest;
 import ewm.dto.EventRequestStatusUpdateResult;
 import ewm.dto.ParticipationRequestDto;
-import ewm.exception.EventNotPublishedException;
 import ewm.exception.NotFoundException;
 import ewm.exception.ConflictException;
 import ewm.model.*;

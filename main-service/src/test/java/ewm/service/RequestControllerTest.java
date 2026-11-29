@@ -138,15 +138,10 @@ public class RequestControllerTest {
                 .thenReturn(result);
 
         mockMvc.perform(patch(
-                "/users/{userId}/events/{eventId}/requests",
-                userId, eventId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                {
-                    "requestIds": [100, 101],
-                    "status": "CONFIRMED"
-                }
-                """))
+                        "/users/{userId}/events/{eventId}/requests",
+                        userId, eventId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestIds\": [100, 101], \"status\": \"CONFIRMED\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.confirmedRequests[0].status")
                         .value("CONFIRMED"));
@@ -159,7 +154,7 @@ public class RequestControllerTest {
     }
 
     @Test
-    void createRequest_shouldReturnConflict() throws Exception{
+    void createRequest_shouldReturnConflict() throws Exception {
         Long userId = 1L;
         Long eventId = 10L;
 

@@ -4,7 +4,6 @@ import ewm.dto.EventRequestStatusUpdateRequest;
 import ewm.dto.EventRequestStatusUpdateResult;
 import ewm.dto.ParticipationRequestDto;
 import ewm.exception.BadRequestException;
-import ewm.exception.EventNotPublishedException;
 import ewm.exception.NotFoundException;
 import ewm.exception.ConflictException;
 import ewm.mapper.RequestMapper;
@@ -39,7 +38,7 @@ public class RequestService {
             throw new ConflictException("The user cannot apply for their own event");
         }
         if (event.getState() != EventState.PUBLISHED) {
-            throw new ConflictException("Event with id=" + eventId +" was not found");
+            throw new ConflictException("Event with id=" + eventId + " was not found");
         }
         int limit = event.getParticipantLimit();
         long confirmedCount = requestRepository.countByEventIdAndStatus(eventId, RequestStatus.CONFIRMED);
