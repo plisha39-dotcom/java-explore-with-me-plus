@@ -13,16 +13,15 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EventShortDto {
+    private Long id;
     private String description;
     private String annotation;
     private CategoryDto category;
     private Long confirmedRequests;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime eventDate;
-    Long id;
     private UserShortDto initiator;
-    @Builder.Default
-    private boolean paid = false;
+    private boolean paid;
     private String title;
     private Long views;
 }
