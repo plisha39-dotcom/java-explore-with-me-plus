@@ -5,7 +5,11 @@ import ewm.dto.EventRequestStatusUpdateResult;
 import ewm.dto.ParticipationRequestDto;
 import ewm.exception.NotFoundException;
 import ewm.exception.ConflictException;
-import ewm.model.*;
+import ewm.model.User;
+import ewm.model.Event;
+import ewm.model.ParticipationRequest;
+import ewm.model.RequestStatus;
+import ewm.model.EventState;
 import ewm.repository.EventRepository;
 import ewm.repository.RequestRepository;
 import ewm.repository.UserRepository;
@@ -19,9 +23,19 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.eq;
 
 @ExtendWith(MockitoExtension.class)
 class RequestServiceTest {
