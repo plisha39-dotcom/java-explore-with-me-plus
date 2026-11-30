@@ -5,32 +5,35 @@ import ewm.dto.EventShortDto;
 import ewm.model.Sort;
 import ewm.service.EventServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-@RestController("/events")
+@RestController
+@RequestMapping("/events")
 public class EventsController {
-    public final EventServiceImpl eventService;
+    private final EventServiceImpl eventService;
 
     public EventsController(EventServiceImpl eventService) {
         this.eventService = eventService;
     }
 
     @GetMapping
-    public List<EventShortDto> getEvents(@RequestParam String text,
-                                         @RequestParam Integer[] categories,
-                                         @RequestParam boolean paid,
-                                         @RequestParam LocalDateTime rangeStart,
-                                         @RequestParam LocalDateTime rangeEnd,
-                                         @RequestParam boolean onlyAvailable,
-                                         @RequestParam Sort sort,
-                                         @RequestParam Integer from,
-                                         @RequestParam Integer size,
+    public List<EventShortDto> getEvents(@RequestParam(required = false) String text,
+                                         @RequestParam(required = false) Integer[] categories,
+                                         @RequestParam(required = false) boolean paid,
+                                         @RequestParam(required = false) @DateTimeFormat LocalDateTime rangeStart,
+                                         @RequestParam(required = false) @DateTimeFormat LocalDateTime rangeEnd,
+                                         @RequestParam(required = false) boolean onlyAvailable,
+                                         @RequestParam(required = false) Sort sort,
+                                         @RequestParam(required = false) Integer from,
+                                         @RequestParam(required = false) Integer size,
                                          HttpServletRequest request) {
         return eventService.getEvents(
                 text,
