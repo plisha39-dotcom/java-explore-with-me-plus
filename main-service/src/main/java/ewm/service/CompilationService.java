@@ -17,6 +17,7 @@ import ewm.repository.ParticipationRequestRepository;
 import ewm.repository.EventConfirmedRequestCount;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -81,14 +82,11 @@ public class CompilationService {
 
     @Transactional
     public CompilationDto create(NewCompilationDto request) {
-        if (compilationRepository.existsByTitle(request.getTitle())) {
-            throw new ConflictException("Compilation with title=" + request.getTitle() + " already exists");
-        }
         Compilation compilation = new Compilation();
         compilation.setTitle(request.getTitle());
         compilation.setPinned(request.isPinned());
         compilation.setEvents(resolveEvents(request.getEvents()));
-        Compilation saved = compilationRepository.save(compilation);
+        Compilation saved = saveCompilation(compilation);
         Collection<Event> events = saved.getEvents();
         return CompilationMapper.toDto(saved, loadViews(events), loadConfirmedRequests(events));
     }
@@ -97,9 +95,6 @@ public class CompilationService {
     public CompilationDto update(Long compilationId, UpdateCompilationRequest request) {
         Compilation compilation = getCompilationWithEvents(compilationId);
         if (request.getTitle() != null) {
-            if (compilationRepository.existsByTitleAndIdNot(request.getTitle(), compilationId)) {
-                throw new ConflictException("Compilation with title=" + request.getTitle() + " already exists");
-            }
             compilation.setTitle(request.getTitle());
         }
         if (request.getPinned() != null) {
@@ -108,7 +103,7 @@ public class CompilationService {
         if (request.getEvents() != null) {
             compilation.setEvents(resolveEvents(request.getEvents()));
         }
-        Compilation saved = compilationRepository.save(compilation);
+        Compilation saved = saveCompilation(compilation);
         Collection<Event> events = saved.getEvents();
         return CompilationMapper.toDto(saved, loadViews(events), loadConfirmedRequests(events));
     }
@@ -204,5 +199,15 @@ public class CompilationService {
                 .stream()
                 .collect(Collectors.toMap(EventConfirmedRequestCount::getEventId,
                         EventConfirmedRequestCount::getConfirmedCount));
+    }
+
+    private Compilation saveCompilation(Compilation compilation) {
+        try {
+            return compilationRepository.saveAndFlush(compilation);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException(
+                    "Compilation with title=" + compilation.getTitle() + " already exists"
+            );
+        }
     }
 }

@@ -16,8 +16,7 @@ import lombok.Setter;
 import java.util.Set;
 
 @Entity
-@Table(name = "compilations", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_compilation_name", columnNames = "title")})
+@Table(name = "compilations")
 @Getter
 @Setter
 public class Compilation {
@@ -25,8 +24,7 @@ public class Compilation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private boolean pinned = false;
-    @Column(nullable = false,
-    length = 50)
+    @Column(nullable = false, length = 50, unique = true)
     private String title;
     @ManyToMany
     @JoinTable(
