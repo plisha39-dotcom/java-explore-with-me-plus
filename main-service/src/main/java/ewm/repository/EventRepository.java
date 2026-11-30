@@ -2,6 +2,7 @@ package ewm.repository;
 
 import ewm.model.Event;
 import ewm.model.EventState;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -23,21 +24,23 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             SELECT e
             FROM Event e
             WHERE (
-                LOWER(e.description) LIKE LOWER(CONCAT('%', :text, '%'))
+                :text IS NULL
+                OR :text = ''
+                OR LOWER(e.description) LIKE LOWER(CONCAT('%', :text, '%'))
                 OR LOWER(e.annotation) LIKE LOWER(CONCAT('%', :text, '%'))
             )
-            AND e.paid = :paid
-            AND e.publishedOn = :publishedOn
+            AND (:paid IS NULL OR e.paid = :paid)
             AND (:rangeStart IS NULL OR e.eventDate >= :rangeStart)
             AND (:rangeEnd IS NULL OR e.eventDate <= :rangeEnd)
             AND e.state = :state
             """)
-    List<Event> searchEventsWithoutCategories(
+    Page<Event> searchEventsWithoutCategories(
             @Param("text") String text,
             @Param("paid") boolean paid,
             @Param("rangeStart") LocalDateTime rangeStart,
             @Param("rangeEnd") LocalDateTime rangeEnd,
-            @Param("state") EventState state
+            @Param("state") EventState state,
+            Pageable pageable
     );
 
     boolean existsByCategory_Id(Long categoryId);
@@ -49,26 +52,29 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             + "join fetch e.initiator "
             + "where e.id in :ids")
     List<Event> findAllWithCategoryAndInitiatorByIdIn(@Param("ids") Collection<Long> ids);
+
     @Query("""
             SELECT e
             FROM Event e
             WHERE (
-                LOWER(e.description) LIKE LOWER(CONCAT('%', :text, '%'))
+                :text IS NULL
+                OR :text = ''
+                OR LOWER(e.description) LIKE LOWER(CONCAT('%', :text, '%'))
                 OR LOWER(e.annotation) LIKE LOWER(CONCAT('%', :text, '%'))
             )
-            AND e.paid = :paid
-            AND e.publishedOn = :publishedOn
+            AND (:paid IS NULL OR e.paid = :paid)
             AND e.category.id IN :categories
             AND (:rangeStart IS NULL OR e.eventDate >= :rangeStart)
             AND (:rangeEnd IS NULL OR e.eventDate <= :rangeEnd)
             AND e.state = :state
             """)
-    List<Event> searchEvents(
+    Page<Event> searchEvents(
             @Param("text") String text,
-            @Param("categories") Collection<Integer> categories,
+            @Param("categories") Collection<Long> categories,
             @Param("paid") boolean paid,
             @Param("rangeStart") LocalDateTime rangeStart,
             @Param("rangeEnd") LocalDateTime rangeEnd,
-            @Param("state") EventState state
+            @Param("state") EventState state,
+            Pageable pageable
     );
 }
