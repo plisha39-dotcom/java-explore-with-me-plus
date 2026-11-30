@@ -38,8 +38,8 @@ public class ApiExceptionHandler {
     private ResponseEntity<ApiError> handleArgumentNotValid(MethodArgumentNotValidException exception) {
         List<FieldError> fieldErrors = exception.getBindingResult().getFieldErrors();
         List<String> errors = fieldErrors.stream()
-                                         .map(error -> "Field: " + error.getField() + ". Error: " + error.getDefaultMessage())
-                                         .toList();
+                .map(error -> "Field: " + error.getField() + ". Error: " + error.getDefaultMessage())
+                .toList();
         String message = errors.stream().findFirst().orElse(BAD_REQUEST_REASON);
         return response(HttpStatus.BAD_REQUEST, BAD_REQUEST_REASON, message, errors);
     }
@@ -47,8 +47,8 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HandlerMethodValidationException.class)
     private ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException exception) {
         List<String> errors = exception.getAllErrors().stream()
-                                       .map(MessageSourceResolvable::getDefaultMessage)
-                                       .toList();
+                .map(MessageSourceResolvable::getDefaultMessage)
+                .toList();
         String message = errors.stream().findFirst().orElse(BAD_REQUEST_REASON);
         return response(HttpStatus.BAD_REQUEST, BAD_REQUEST_REASON, message, errors);
     }
