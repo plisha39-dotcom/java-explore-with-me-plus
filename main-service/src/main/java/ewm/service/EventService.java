@@ -19,6 +19,7 @@ import ewm.model.User;
 import ewm.repository.CategoryRepository;
 import ewm.repository.EventConfirmedRequestCount;
 import ewm.repository.EventRepository;
+import ewm.repository.OffsetBasedPageRequest;
 import ewm.repository.ParticipationRequestRepository;
 import ewm.repository.UserRepository;
 import ewm.specification.EventSpecifications;
@@ -40,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -161,7 +163,8 @@ public class EventService {
             throw new BadRequestException("Некорректный диапазон дат");
         }
         Specification<Event> spec = EventSpecifications.build(users, states, categories, start, end);
-        Pageable pageable = PageRequest.of(from / size, size);
+        Pageable pageable = new OffsetBasedPageRequest(from, size,
+                org.springframework.data.domain.Sort.unsorted());
         List<Event> events = eventRepository.findAll(spec, pageable).getContent();
         Map<Long, Long> confirmedMap = events.isEmpty()
                 ? Map.of()
@@ -197,7 +200,9 @@ public class EventService {
         if (rangeStart != null && rangeEnd != null && rangeStart.isAfter(rangeEnd)) {
             throw new BadRequestException("Некорректный диапазон дат");
         }
-        Pageable pageable = PageRequest.of(from / size, size);
+        Pageable pageable = (sort == Sort.EVENT_DATE)
+                ? new OffsetBasedPageRequest(from, size, org.springframework.data.domain.Sort.by("eventDate"))
+                : new OffsetBasedPageRequest(from, size, org.springframework.data.domain.Sort.unsorted());
 
         statClient.hit(new EndpointHit("ewm-main-service", requestURI, remoteAddr, LocalDateTime.now()));
 
@@ -207,10 +212,13 @@ public class EventService {
         Page<Event> eventPage;
         if (categories == null || categories.length == 0) {
             eventPage = eventRepository.searchEventsWithoutCategories(
-                    text, paid, rangeStart, rangeEnd, EventState.PUBLISHED, pageable);
+                    text, paid, rangeStart, rangeEnd,
+                    Boolean.TRUE.equals(onlyAvailable), RequestStatus.CONFIRMED,
+                    EventState.PUBLISHED, pageable);
         } else {
             eventPage = eventRepository.searchEvents(
                     text, Arrays.asList(categories), paid, rangeStart, rangeEnd,
+                    Boolean.TRUE.equals(onlyAvailable), RequestStatus.CONFIRMED,
                     EventState.PUBLISHED, pageable);
         }
 
@@ -242,20 +250,17 @@ public class EventService {
                             .stream()
                             .collect(Collectors.toMap(ViewStats::getUri, ViewStats::getHits, (a, b) -> b));
 
-        Comparator<EventShortDto> comparator = switch (sort) {
-            case EVENT_DATE -> Comparator.comparing(EventShortDto::getEventDate);
-            case VIEWS -> Comparator.comparing(EventShortDto::getViews, Comparator.reverseOrder());
-        };
-        return events.stream()
-                     .filter(event -> !Boolean.TRUE.equals(onlyAvailable)
-                             || event.getParticipantLimit() == 0
-                             || event.getParticipantLimit() > confirmedMap.getOrDefault(event.getId(), 0L))
-                     .map(event -> EventMapper.toShortDto(
-                             event,
-                             viewsMap.getOrDefault("/events/" + event.getId(), 0L),
-                             confirmedMap.getOrDefault(event.getId(), 0L)))
-                     .sorted(comparator)
-                     .toList();
+        Stream<EventShortDto> dtos = events.stream()
+                                           .map(event -> EventMapper.toShortDto(
+                                                   event,
+                                                   viewsMap.getOrDefault("/events/" + event.getId(), 0L),
+                                                   confirmedMap.getOrDefault(event.getId(), 0L)));
+
+        if (sort == Sort.VIEWS) {
+            dtos = dtos.sorted(Comparator.comparing(
+                    EventShortDto::getViews, Comparator.reverseOrder()));
+        }
+        return dtos.toList();
     }
 
     @Transactional

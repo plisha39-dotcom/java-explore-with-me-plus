@@ -2,6 +2,7 @@ package ewm.repository;
 
 import ewm.model.Event;
 import ewm.model.EventState;
+import ewm.model.RequestStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +33,11 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             AND (:paid IS NULL OR e.paid = :paid)
             AND e.eventDate >= :rangeStart
             AND e.eventDate <= :rangeEnd
+            AND (:onlyAvailable = FALSE
+                OR e.participantLimit = 0
+                OR e.participantLimit > (
+                    SELECT COUNT(r) FROM ParticipationRequest r
+                    WHERE r.event.id = e.id AND r.status = :confirmedStatus))
             AND e.state = :state
             """)
     Page<Event> searchEventsWithoutCategories(
@@ -39,6 +45,8 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             @Param("paid") Boolean paid,
             @Param("rangeStart") LocalDateTime rangeStart,
             @Param("rangeEnd") LocalDateTime rangeEnd,
+            @Param("onlyAvailable") Boolean onlyAvailable,
+            @Param("confirmedStatus") RequestStatus confirmedStatus,
             @Param("state") EventState state,
             Pageable pageable
     );
@@ -66,6 +74,11 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             AND e.category.id IN :categories
             AND e.eventDate >= :rangeStart
             AND e.eventDate <= :rangeEnd
+            AND (:onlyAvailable = FALSE
+                OR e.participantLimit = 0
+                OR e.participantLimit > (
+                    SELECT COUNT(r) FROM ParticipationRequest r
+                    WHERE r.event.id = e.id AND r.status = :confirmedStatus))
             AND e.state = :state
             """)
     Page<Event> searchEvents(
@@ -74,6 +87,8 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             @Param("paid") Boolean paid,
             @Param("rangeStart") LocalDateTime rangeStart,
             @Param("rangeEnd") LocalDateTime rangeEnd,
+            @Param("onlyAvailable") Boolean onlyAvailable,
+            @Param("confirmedStatus") RequestStatus confirmedStatus,
             @Param("state") EventState state,
             Pageable pageable
     );
