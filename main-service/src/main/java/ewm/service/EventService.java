@@ -156,10 +156,10 @@ public class EventService {
     @Transactional
     public List<EventShortDto> getEvents(String text,
                                          Long[] categories,
-                                         boolean paid,
+                                         Boolean paid,
                                          LocalDateTime rangeStart,
                                          LocalDateTime rangeEnd,
-                                         boolean onlyAvailable,
+                                         Boolean onlyAvailable,
                                          Sort sort,
                                          Integer from,
                                          Integer size,

@@ -21,13 +21,15 @@ public class EventsController {
     @GetMapping
     public List<EventShortDto> getEvents(@RequestParam(required = false) String text,
                                          @RequestParam(required = false) Long[] categories,
-                                         @RequestParam(required = false) boolean paid,
-                                         @RequestParam(required = false) @DateTimeFormat LocalDateTime rangeStart,
-                                         @RequestParam(required = false) @DateTimeFormat LocalDateTime rangeEnd,
-                                         @RequestParam(required = false) boolean onlyAvailable,
+                                         @RequestParam(required = false) Boolean paid,
+                                         @RequestParam(required = false)
+                                         @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime rangeStart,
+                                         @RequestParam(required = false)
+                                         @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime rangeEnd,
+                                         @RequestParam(required = false) Boolean onlyAvailable,
                                          @RequestParam(defaultValue = "EVENT_DATE") Sort sort,
-                                         @RequestParam(required = false) Integer from,
-                                         @RequestParam(required = false) Integer size,
+                                         @RequestParam(defaultValue = "0") Integer from,
+                                         @RequestParam(defaultValue = "0") Integer size,
                                          HttpServletRequest request) {
         return eventService.getEvents(
                 text,
