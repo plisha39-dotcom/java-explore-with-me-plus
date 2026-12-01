@@ -19,5 +19,6 @@ public interface ParticipationRequestRepository extends JpaRepository<Participat
     List<EventConfirmedRequestCount> countByEventIdsAndStatus(
             @Param("eventIds") Collection<Long> eventIds,
             @Param("status") RequestStatus status);
+
     Collection<ParticipationRequest> findByEventId(Long eventId);
 }

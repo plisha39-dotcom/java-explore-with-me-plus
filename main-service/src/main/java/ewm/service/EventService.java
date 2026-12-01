@@ -35,7 +35,6 @@ import ru.practicum.stats.dto.ViewStats;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -103,10 +102,11 @@ public class EventService {
             event.setEventDate(updateEventUserRequest.getEventDate());
         }
         if (updateEventUserRequest.getStateAction() != null) {
-            event.setState(switch (updateEventUserRequest.getStateAction()) {
+            EventState newState = switch (updateEventUserRequest.getStateAction()) {
                 case SEND_TO_REVIEW -> EventState.PENDING;
                 case CANCEL_REVIEW -> EventState.CANCELED;
-            });
+            };
+            event.setState(newState);
         }
         EventMapper.applyUserUpdate(event, updateEventUserRequest);
         Event savedEvent = eventRepository.save(event);

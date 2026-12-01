@@ -36,9 +36,9 @@ public class RequestService {
 
     public ParticipationRequestDto createRequest(Long userId, Long eventId) {
         User requester = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User with id=" + userId + "was not found"));
+                                       .orElseThrow(() -> new NotFoundException("User with id=" + userId + "was not found"));
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event with id=" + eventId + "was not found"));
+                                     .orElseThrow(() -> new NotFoundException("Event with id=" + eventId + "was not found"));
         if (requestRepository.existsByRequesterIdAndEventId(userId, eventId)) {
             throw new ConflictException("The user has already applied for the event");
         }
@@ -59,11 +59,11 @@ public class RequestService {
                 : RequestStatus.PENDING;
 
         ParticipationRequest request = ParticipationRequest.builder()
-                .event(event)
-                .requester(requester)
-                .created(LocalDateTime.now())
-                .status(status)
-                .build();
+                                                           .event(event)
+                                                           .requester(requester)
+                                                           .created(LocalDateTime.now())
+                                                           .status(status)
+                                                           .build();
 
         return RequestMapper.toDto(requestRepository.save(request));
     }
@@ -77,14 +77,14 @@ public class RequestService {
         List<ParticipationRequest> requests = requestRepository.findByRequesterId(userId);
 
         return requests.stream()
-                .map(RequestMapper::toDto)
-                .toList();
+                       .map(RequestMapper::toDto)
+                       .toList();
     }
 
     @Transactional
     public ParticipationRequestDto cancelRequest(Long userId, Long requestId) {
         ParticipationRequest request = requestRepository.findById(requestId)
-                .orElseThrow(() -> new NotFoundException("Request with id=" + requestId + " was not found"));
+                                                        .orElseThrow(() -> new NotFoundException("Request with id=" + requestId + " was not found"));
         if (!Objects.equals(userId, request.getRequester().getId())) {
             throw new NotFoundException("Request with id=" + requestId + " is not allowed");
         }
@@ -98,7 +98,7 @@ public class RequestService {
     public List<ParticipationRequestDto> getEventRequests(
             Long userId, Long eventId) {
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event with id=" + eventId + "was not found"));
+                                     .orElseThrow(() -> new NotFoundException("Event with id=" + eventId + "was not found"));
         if (!event.getInitiator().getId().equals(userId)) {
             throw new ConflictException("The user is not the initiator of the event");
         }
@@ -106,8 +106,8 @@ public class RequestService {
         List<ParticipationRequest> requests = requestRepository.findByEventId(eventId);
 
         return requests.stream()
-                .map(RequestMapper::toDto)
-                .toList();
+                       .map(RequestMapper::toDto)
+                       .toList();
     }
 
     @Transactional
@@ -116,7 +116,7 @@ public class RequestService {
             Long eventId,
             EventRequestStatusUpdateRequest updateRequest) {
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event with id=" + eventId + "was not found"));
+                                     .orElseThrow(() -> new NotFoundException("Event with id=" + eventId + "was not found"));
         if (!event.getInitiator().getId().equals(userId)) {
             throw new ConflictException("The user is not the initiator of the event");
         }
@@ -131,10 +131,10 @@ public class RequestService {
                 requestRepository.findAllById(uniqueIds);
 
         boolean hasWrongEvent = requests.stream()
-                .anyMatch(r -> !r.getEvent().getId().equals(eventId));
+                                        .anyMatch(r -> !r.getEvent().getId().equals(eventId));
 
         boolean hasInvalidStatus = requests.stream()
-                .anyMatch(r -> r.getStatus() != RequestStatus.PENDING);
+                                           .anyMatch(r -> r.getStatus() != RequestStatus.PENDING);
 
         if (hasWrongEvent) {
             throw new NotFoundException(
@@ -160,8 +160,8 @@ public class RequestService {
         if (updateRequest.getStatus() == RequestStatus.REJECTED) {
             requests.forEach(r -> r.setStatus(RequestStatus.REJECTED));
             rejectedDtoRequests = requests.stream()
-                    .map(RequestMapper::toDto)
-                    .toList();
+                                          .map(RequestMapper::toDto)
+                                          .toList();
         } else {
             long limit = event.getParticipantLimit();
             long acceptedRequests = requestRepository.countByEventIdAndStatus(eventId, RequestStatus.CONFIRMED);
@@ -169,8 +169,8 @@ public class RequestService {
             if (limit == 0) {
                 requests.forEach(r -> r.setStatus(RequestStatus.CONFIRMED));
                 confirmedDtoRequests = requests.stream()
-                        .map(RequestMapper::toDto)
-                        .toList();
+                                               .map(RequestMapper::toDto)
+                                               .toList();
             } else {
 
                 if (acceptedRequests >= limit) {
@@ -192,8 +192,8 @@ public class RequestService {
                             requestRepository.findByEventIdAndStatus(eventId, RequestStatus.PENDING);
                     pendingRequests.forEach(r -> r.setStatus(RequestStatus.REJECTED));
                     rejectedDtoRequests = pendingRequests.stream()
-                            .map(RequestMapper::toDto)
-                            .toList();
+                                                         .map(RequestMapper::toDto)
+                                                         .toList();
                 }
             }
         }
