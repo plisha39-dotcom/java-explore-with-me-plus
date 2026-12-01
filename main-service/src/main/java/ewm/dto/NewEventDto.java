@@ -1,7 +1,6 @@
 package ewm.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import ewm.model.Location;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

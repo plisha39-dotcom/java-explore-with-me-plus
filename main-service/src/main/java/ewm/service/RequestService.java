@@ -4,14 +4,14 @@ import ewm.dto.EventRequestStatusUpdateRequest;
 import ewm.dto.EventRequestStatusUpdateResult;
 import ewm.dto.ParticipationRequestDto;
 import ewm.exception.BadRequestException;
-import ewm.exception.NotFoundException;
 import ewm.exception.ConflictException;
+import ewm.exception.NotFoundException;
 import ewm.mapper.RequestMapper;
-import ewm.model.User;
 import ewm.model.Event;
 import ewm.model.EventState;
-import ewm.model.RequestStatus;
 import ewm.model.ParticipationRequest;
+import ewm.model.RequestStatus;
+import ewm.model.User;
 import ewm.repository.EventRepository;
 import ewm.repository.RequestRepository;
 import ewm.repository.UserRepository;
@@ -20,11 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.LinkedHashSet;
-import java.util.ArrayList;
 
 @Service
 @AllArgsConstructor

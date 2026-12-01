@@ -30,13 +30,13 @@ public interface EventRepository extends JpaRepository<Event, Long>,
                 OR LOWER(e.annotation) LIKE LOWER(CONCAT('%', :text, '%'))
             )
             AND (:paid IS NULL OR e.paid = :paid)
-            AND (:rangeStart IS NULL OR e.eventDate >= :rangeStart)
-            AND (:rangeEnd IS NULL OR e.eventDate <= :rangeEnd)
+            AND e.eventDate >= :rangeStart
+            AND e.eventDate <= :rangeEnd
             AND e.state = :state
             """)
     Page<Event> searchEventsWithoutCategories(
             @Param("text") String text,
-            @Param("paid") boolean paid,
+            @Param("paid") Boolean paid,
             @Param("rangeStart") LocalDateTime rangeStart,
             @Param("rangeEnd") LocalDateTime rangeEnd,
             @Param("state") EventState state,
@@ -64,14 +64,14 @@ public interface EventRepository extends JpaRepository<Event, Long>,
             )
             AND (:paid IS NULL OR e.paid = :paid)
             AND e.category.id IN :categories
-            AND (:rangeStart IS NULL OR e.eventDate >= :rangeStart)
-            AND (:rangeEnd IS NULL OR e.eventDate <= :rangeEnd)
+            AND e.eventDate >= :rangeStart
+            AND e.eventDate <= :rangeEnd
             AND e.state = :state
             """)
     Page<Event> searchEvents(
             @Param("text") String text,
             @Param("categories") Collection<Long> categories,
-            @Param("paid") boolean paid,
+            @Param("paid") Boolean paid,
             @Param("rangeStart") LocalDateTime rangeStart,
             @Param("rangeEnd") LocalDateTime rangeEnd,
             @Param("state") EventState state,

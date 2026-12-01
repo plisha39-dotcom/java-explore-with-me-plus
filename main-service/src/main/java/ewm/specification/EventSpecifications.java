@@ -2,12 +2,11 @@ package ewm.specification;
 
 import ewm.model.Event;
 import ewm.model.EventState;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
-import jakarta.persistence.criteria.Predicate;
 
 public final class EventSpecifications {
     private EventSpecifications() {
