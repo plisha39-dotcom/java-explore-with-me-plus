@@ -23,8 +23,7 @@ public class Compilation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private boolean pinned = false;
-    @Column(nullable = false,
-    length = 50)
+    @Column(nullable = false, length = 50, unique = true)
     private String title;
     @ManyToMany
     @JoinTable(

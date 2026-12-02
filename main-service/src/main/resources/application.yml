@@ -5,6 +5,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: none
+    open-in-view: false
     properties:
       hibernate:
         format_sql: true

@@ -57,7 +57,11 @@ services:
       stats-server:
         condition: service_started
     environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ewm-db:5432/ewm
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: ewm
       STATS_SERVER_URL: http://stats-server:9090
+      STATS_SERVER_BASEURL: http://stats-server:9090
 
 volumes:
   stats-db-data:
