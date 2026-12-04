@@ -5,6 +5,8 @@ import ewm.dto.NewCommentDto;
 import ewm.dto.UpdateCommentDto;
 import ewm.service.CommentService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping
 @RequiredArgsConstructor
 public class CommentController {
     private final CommentService commentService;
@@ -25,15 +26,17 @@ public class CommentController {
 
     @GetMapping("/events/{eventId}/comments")
     public List<CommentDto> getCommentsByEvent(
-            @PathVariable Long eventId) {
-        return commentService.getCommentsByEvent(eventId);
+            @PathVariable Long eventId,
+            @PositiveOrZero @RequestParam(name = "from", defaultValue = "0") int from,
+            @Positive @RequestParam(name = "size", defaultValue = "10") int size) {
+        return commentService.getCommentsByEvent(eventId, from, size);
     }
 
-    @PostMapping("/events/{eventId}/comments")
+    @PostMapping("/users/{userId}/events/{eventId}/comments")
     @ResponseStatus(HttpStatus.CREATED)
     public CommentDto createComment(
             @PathVariable Long eventId,
-            @RequestHeader("X-EWM-USER-ID") Long userId,
+            @PathVariable Long userId,
             @Valid @RequestBody NewCommentDto newCommentDto) {
 
         return commentService.createComment(
@@ -43,10 +46,10 @@ public class CommentController {
         );
     }
 
-    @PatchMapping("/comments/{commentId}")
+    @PatchMapping("/users/{userId}/comments/{commentId}")
     public CommentDto updateComment(
             @PathVariable Long commentId,
-            @RequestHeader("X-EWM-USER-ID") Long userId,
+            @PathVariable Long userId,
             @Valid @RequestBody UpdateCommentDto updateCommentDto) {
 
         return commentService.updateComment(

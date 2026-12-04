@@ -3,6 +3,7 @@ package ewm.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -28,6 +29,7 @@ public class Comment {
     @Column(nullable = false,
             length = 7000)
     private String text;
+    @CreationTimestamp
     @Column(name = "created_on",
             nullable = false)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

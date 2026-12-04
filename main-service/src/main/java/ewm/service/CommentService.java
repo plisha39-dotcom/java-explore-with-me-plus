@@ -3,6 +3,8 @@ package ewm.service;
 import ewm.dto.CommentDto;
 import ewm.dto.NewCommentDto;
 import ewm.dto.UpdateCommentDto;
+import ewm.exception.BadRequestException;
+import ewm.exception.NotFoundException;
 import ewm.mapper.CommentMapper;
 import ewm.model.Comment;
 import ewm.model.CommentState;
@@ -12,10 +14,10 @@ import ewm.repository.CommentRepository;
 import ewm.repository.EventRepository;
 import ewm.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,8 +34,7 @@ public class CommentService {
         Comment comment = getCommentOrThrow(commentId);
 
         if (comment.getState() != CommentState.PUBLISHED) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
+            throw new NotFoundException(
                     "Комментарий не найден"
             );
         }
@@ -41,11 +42,13 @@ public class CommentService {
         return CommentMapper.toCommentDto(comment);
     }
 
-    public List<CommentDto> getCommentsByEvent(Long eventId) {
+    public List<CommentDto> getCommentsByEvent(Long eventId, int from, int size) {
+        Pageable pageable = PageRequest.of(from / size, size);
         return commentRepository
                 .findByEvent_IdAndStateOrderByPublishedOnDesc(
                         eventId,
-                        CommentState.PUBLISHED
+                        CommentState.PUBLISHED,
+                        pageable
                 )
                 .stream()
                 .map(CommentMapper::toCommentDto)
@@ -59,14 +62,12 @@ public class CommentService {
             NewCommentDto newCommentDto
     ) {
         User author = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new NotFoundException(
                         "Пользователь не найден"
                 ));
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new NotFoundException(
                         "Событие не найдено"
                 ));
 
@@ -74,7 +75,6 @@ public class CommentService {
                 .author(author)
                 .event(event)
                 .text(newCommentDto.getText())
-                .createdOn(LocalDateTime.now())
                 .publishedOn(null)
                 .state(CommentState.PENDING)
                 .build();
@@ -112,18 +112,31 @@ public class CommentService {
 
     private Comment getCommentOrThrow(Long commentId) {
         return commentRepository.findById(commentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new NotFoundException(
                         "Комментарий не найден"
                 ));
     }
 
     private void checkAuthor(Comment comment, Long userId) {
         if (!comment.getAuthor().getId().equals(userId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
+            throw new BadRequestException(
                     "Вы не автор этого комментария"
             );
         }
+    }
+
+    @Transactional
+    public CommentDto adminUpdateComment(
+            Long commentId,
+            UpdateCommentDto updateCommentDto,
+            CommentState commentState) {
+        Comment comment = getCommentOrThrow(commentId);
+
+        comment.setText(updateCommentDto.getText());
+        comment.setState(commentState);
+        if (commentState == CommentState.PUBLISHED)
+            comment.setPublishedOn(LocalDateTime.now());
+
+        return CommentMapper.toCommentDto(commentRepository.save(comment));
     }
 }
