@@ -2,7 +2,6 @@ package ewm.controller.admin;
 
 import ewm.dto.CommentDto;
 import ewm.dto.UpdateCommentDto;
-import ewm.model.CommentState;
 import ewm.service.CommentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,9 +16,8 @@ public class AdminCommentController {
     @PatchMapping("/comments/{commentId}")
     public CommentDto adminUpdateComment(
             @PathVariable Long commentId,
-            @Valid @RequestParam CommentState commentState,
             @Valid @RequestBody(required = false) UpdateCommentDto updateCommentDto) {
 
-        return commentService.adminUpdateComment(commentId, updateCommentDto, commentState);
+        return commentService.adminUpdateComment(commentId, updateCommentDto);
     }
 }

@@ -3,7 +3,7 @@ package ewm.service;
 import ewm.dto.CommentDto;
 import ewm.dto.NewCommentDto;
 import ewm.dto.UpdateCommentDto;
-import ewm.exception.BadRequestException;
+import ewm.exception.ConflictException;
 import ewm.exception.NotFoundException;
 import ewm.mapper.CommentMapper;
 import ewm.model.Comment;
@@ -12,10 +12,11 @@ import ewm.model.Event;
 import ewm.model.User;
 import ewm.repository.CommentRepository;
 import ewm.repository.EventRepository;
+import ewm.repository.OffsetBasedPageRequest;
 import ewm.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +44,7 @@ public class CommentService {
     }
 
     public List<CommentDto> getCommentsByEvent(Long eventId, int from, int size) {
-        Pageable pageable = PageRequest.of(from / size, size);
+        Pageable pageable = new OffsetBasedPageRequest(from, size, Sort.by(Sort.Direction.ASC, "id"));
         return commentRepository
                 .findByEvent_IdAndStateOrderByPublishedOnDesc(
                         eventId,
@@ -119,7 +120,7 @@ public class CommentService {
 
     private void checkAuthor(Comment comment, Long userId) {
         if (!comment.getAuthor().getId().equals(userId)) {
-            throw new BadRequestException(
+            throw new NotFoundException(
                     "Вы не автор этого комментария"
             );
         }
@@ -128,14 +129,26 @@ public class CommentService {
     @Transactional
     public CommentDto adminUpdateComment(
             Long commentId,
-            UpdateCommentDto updateCommentDto,
-            CommentState commentState) {
+            UpdateCommentDto updateCommentDto) {
         Comment comment = getCommentOrThrow(commentId);
 
-        comment.setText(updateCommentDto.getText());
-        comment.setState(commentState);
-        if (commentState == CommentState.PUBLISHED)
-            comment.setPublishedOn(LocalDateTime.now());
+        if (updateCommentDto.getStateAction() != null) {
+            switch (updateCommentDto.getStateAction()) {
+                case PUBLISH_EVENT -> {
+                    if (comment.getState() != CommentState.PENDING) {
+                        throw new ConflictException("Нельзя опубликовать опубликованный/отменённый комментарий");
+                    }
+                    comment.setState(CommentState.PUBLISHED);
+                    comment.setPublishedOn(LocalDateTime.now());
+                }
+                case REJECT_EVENT -> {
+                    if (comment.getState() != CommentState.PENDING) {
+                        throw new ConflictException("Нельзя отменить опубликованный/отменённый комментарий");
+                    }
+                    comment.setState(CommentState.CANCELED);
+                }
+            }
+        }
 
         return CommentMapper.toCommentDto(commentRepository.save(comment));
     }

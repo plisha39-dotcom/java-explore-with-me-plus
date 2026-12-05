@@ -13,4 +13,5 @@ public class UpdateCommentDto {
     @NotBlank
     @Size(max = 7000)
     private String text;
+    private AdminStateAction stateAction;
 }

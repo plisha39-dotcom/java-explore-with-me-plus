@@ -59,11 +59,11 @@ public class CommentController {
         );
     }
 
-    @DeleteMapping("/comments/{commentId}")
+    @DeleteMapping("/users/{userId}/comments/{commentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteComment(
             @PathVariable Long commentId,
-            @RequestHeader("X-EWM-USER-ID") Long userId) {
+            @PathVariable Long userId) {
         commentService.deleteComment(commentId, userId);
     }
 }
