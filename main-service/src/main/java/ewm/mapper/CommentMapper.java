@@ -12,6 +12,7 @@ public class CommentMapper {
                 .text(comment.getText())
                 .createdOn(comment.getCreatedOn())
                 .publishedOn(comment.getPublishedOn())
+                .state(comment.getState())
                 .build();
     }
 }
