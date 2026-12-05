@@ -248,7 +248,25 @@
               "    );",
               "});",
               "",
-              "pm.collectionVariables.set(\"commentId\", body.id);"
+              "pm.collectionVariables.set(\"commentId\", body.id);",
+              "pm.test(\"Correct author and event IDs\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.authorId).to.equal(",
+              "        Number(pm.collectionVariables.get(\"authorId\"))",
+              "    );",
+              "",
+              "    pm.expect(body.eventId).to.equal(",
+              "        Number(pm.collectionVariables.get(\"eventId\"))",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"New comment is not published\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.createdOn).to.be.a(\"string\");",
+              "    pm.expect(body.publishedOn).to.be.null;",
+              "});"
             ]
           }
         }
@@ -478,7 +496,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"text\": \"Отличное мероприятие! Обязательно приду.\"\n}",
+          "raw": "{\n  \"text\": \"Отличное мероприятие! Обязательно приду.\",\n  \"stateAction\": \"PUBLISH_EVENT\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -486,7 +504,7 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/admin/comments/{{commentId}}?commentState=PUBLISHED",
+          "raw": "{{baseUrl}}/admin/comments/{{commentId}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -494,12 +512,6 @@
             "admin",
             "comments",
             "{{commentId}}"
-          ],
-          "query": [
-            {
-              "key": "commentState",
-              "value": "PUBLISHED"
-            }
           ]
         }
       },
@@ -524,6 +536,24 @@
               "    pm.expect(body.id).to.equal(",
               "        Number(pm.collectionVariables.get(\"commentId\"))",
               "    );",
+              "});",
+              "",
+              "pm.test(\"Published comment has correct fields\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.authorId).to.equal(",
+              "        Number(pm.collectionVariables.get(\"authorId\"))",
+              "    );",
+              "",
+              "    pm.expect(body.eventId).to.equal(",
+              "        Number(pm.collectionVariables.get(\"eventId\"))",
+              "    );",
+              "",
+              "    pm.expect(body.text).to.equal(",
+              "        \"Отличное мероприятие! Обязательно приду.\"",
+              "    );",
+              "",
+              "    pm.expect(body.publishedOn).to.be.a(\"string\");",
               "});"
             ]
           }
@@ -671,8 +701,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Cannot update another user's comment — 400\", function () {",
-              "    pm.response.to.have.status(400);",
+              "pm.test(\"Cannot update another user's comment — 404\", function () {",
+              "    pm.response.to.have.status(404);",
               "});"
             ]
           }
@@ -713,8 +743,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Cannot delete another user's comment — 400\", function () {",
-              "    pm.response.to.have.status(400);",
+              "pm.test(\"Cannot delete another user's comment — 404\", function () {",
+              "    pm.response.to.have.status(404);",
               "});"
             ]
           }
@@ -733,6 +763,81 @@
             "{{secondUserId}}",
             "comments",
             "{{commentId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update nonexistent comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nonexistent comment returns 404 on update\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Попытка изменить несуществующий комментарий\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/{{authorId}}/comments/99999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{authorId}}",
+            "comments",
+            "99999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete nonexistent comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nonexistent comment returns 404 on delete\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{authorId}}/comments/99999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{authorId}}",
+            "comments",
+            "99999999"
           ]
         }
       },
