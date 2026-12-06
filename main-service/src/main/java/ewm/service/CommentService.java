@@ -9,6 +9,7 @@ import ewm.mapper.CommentMapper;
 import ewm.model.Comment;
 import ewm.model.CommentState;
 import ewm.model.Event;
+import ewm.model.EventState;
 import ewm.model.User;
 import ewm.repository.CommentRepository;
 import ewm.repository.EventRepository;
@@ -63,22 +64,25 @@ public class CommentService {
             NewCommentDto newCommentDto
     ) {
         User author = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException(
-                        "Пользователь не найден"
-                ));
+                                    .orElseThrow(() -> new NotFoundException(
+                                            "Пользователь не найден"
+                                    ));
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException(
-                        "Событие не найдено"
-                ));
+                                     .orElseThrow(() -> new NotFoundException(
+                                             "Событие не найдено"
+                                     ));
+        if (event.getState() != EventState.PUBLISHED) {
+            throw new ConflictException("Нельзя оставить комментарий к неопубликованному событию");
+        }
 
         Comment comment = Comment.builder()
-                .author(author)
-                .event(event)
-                .text(newCommentDto.getText())
-                .publishedOn(null)
-                .state(CommentState.PENDING)
-                .build();
+                                 .author(author)
+                                 .event(event)
+                                 .text(newCommentDto.getText())
+                                 .publishedOn(null)
+                                 .state(CommentState.PENDING)
+                                 .build();
 
         Comment savedComment = commentRepository.save(comment);
 
@@ -113,9 +117,9 @@ public class CommentService {
 
     private Comment getCommentOrThrow(Long commentId) {
         return commentRepository.findById(commentId)
-                .orElseThrow(() -> new NotFoundException(
-                        "Комментарий не найден"
-                ));
+                                .orElseThrow(() -> new NotFoundException(
+                                        "Комментарий не найден"
+                                ));
     }
 
     private void checkAuthor(Comment comment, Long userId) {
@@ -131,7 +135,9 @@ public class CommentService {
             Long commentId,
             UpdateCommentDto updateCommentDto) {
         Comment comment = getCommentOrThrow(commentId);
-
+        if (updateCommentDto.getText() != null) {
+            comment.setText(updateCommentDto.getText());
+        }
         if (updateCommentDto.getStateAction() != null) {
             switch (updateCommentDto.getStateAction()) {
                 case PUBLISH_EVENT -> {

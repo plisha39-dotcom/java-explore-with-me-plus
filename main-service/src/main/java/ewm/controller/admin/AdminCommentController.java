@@ -20,7 +20,7 @@ public class AdminCommentController {
     @PatchMapping("/comments/{commentId}")
     public CommentDto adminUpdateComment(
             @PathVariable Long commentId,
-            @Valid @RequestBody(required = false) UpdateCommentDto updateCommentDto) {
+            @Valid @RequestBody UpdateCommentDto updateCommentDto) {
 
         return commentService.adminUpdateComment(commentId, updateCommentDto);
     }

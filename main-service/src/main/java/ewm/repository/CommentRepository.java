@@ -15,4 +15,6 @@ public interface CommentRepository
             CommentState state,
             Pageable pageable
     );
+
+    boolean existsByAuthor_Id(Long authorId);
 }

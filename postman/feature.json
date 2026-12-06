@@ -224,6 +224,55 @@
       "response": []
     },
     {
+      "name": "Publish event by admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Event published — 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Event state is PUBLISHED\", function () {",
+              "    pm.expect(body.state).to.equal(\"PUBLISHED\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/admin/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "admin",
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "response": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stateAction\": \"PUBLISH_EVENT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Create comment",
       "event": [
         {
@@ -466,6 +515,95 @@
             "99999999",
             "comments"
           ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create unpublished event",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Unpublished event created — 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"unpublishedEventId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{authorId}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{authorId}}",
+            "events"
+          ]
+        },
+        "response": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"annotation\": \"Неопубликованное событие для проверки комментариев\",\n  \"category\": {{categoryId}},\n  \"description\": \"Событие создано автоматически и остаётся в статусе ожидания публикации.\",\n  \"eventDate\": \"{{eventDate}}\",\n  \"location\": {\n    \"lat\": 55.75,\n    \"lon\": 37.62\n  },\n  \"paid\": false,\n  \"participantLimit\": 0,\n  \"requestModeration\": false,\n  \"title\": \"Postman Test Unpublished\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create comment for unpublished event",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Comment for unpublished event returns 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "    pm.response.to.be.json;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{authorId}}/events/{{unpublishedEventId}}/comments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{authorId}}",
+            "events",
+            "{{unpublishedEventId}}",
+            "comments"
+          ]
+        },
+        "response": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Комментарий к неопубликованному событию\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": []
@@ -910,6 +1048,84 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Create comment by second user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Comment by second user created — 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{secondUserId}}/events/{{eventId}}/comments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{secondUserId}}",
+            "events",
+            "{{eventId}}",
+            "comments"
+          ]
+        },
+        "response": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Комментарий второго пользователя для проверки удаления\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete user with comments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deleting user with comments returns 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "    pm.response.to.be.json;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/admin/users/{{secondUserId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "admin",
+            "users",
+            "{{secondUserId}}"
+          ]
+        },
+        "response": []
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -940,6 +1156,11 @@
     {
       "key": "commentId",
       "value": ""
+    },
+    {
+      "key": "unpublishedEventId",
+      "value": "",
+      "type": "string"
     }
   ]
 }
