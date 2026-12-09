@@ -6,6 +6,7 @@ import ewm.exception.ConflictException;
 import ewm.exception.NotFoundException;
 import ewm.mapper.UserMapper;
 import ewm.model.User;
+import ewm.repository.CommentRepository;
 import ewm.repository.EventRepository;
 import ewm.repository.OffsetBasedPageRequest;
 import ewm.repository.ParticipationRequestRepository;
@@ -23,12 +24,14 @@ public class UserService {
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
     private final ParticipationRequestRepository requestRepository;
+    private final CommentRepository commentRepository;
 
     public UserService(UserRepository userRepository, EventRepository eventRepository,
-                       ParticipationRequestRepository requestRepository) {
+                       ParticipationRequestRepository requestRepository, CommentRepository commentRepository) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.requestRepository = requestRepository;
+        this.commentRepository = commentRepository;
     }
 
     public UserDto create(NewUserRequest request) {
@@ -57,8 +60,9 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User with id=" + userId + " was not found"));
         if (eventRepository.existsByInitiator_Id(userId)
-                || requestRepository.existsByRequester_Id(userId)) {
-            throw new ConflictException("User with id=" + userId + " is referenced by events or requests");
+                || requestRepository.existsByRequester_Id(userId)
+                || commentRepository.existsByAuthor_Id(userId)) {
+            throw new ConflictException("User with id=" + userId + " is referenced by events, requests or comments");
         }
         userRepository.delete(user);
     }
